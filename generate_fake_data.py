@@ -55,11 +55,11 @@ for user in users_data:
     active_days = []
 
     # Assign cohorts based on user_id boundaries
-    if 1 <= uid <= 75:
+    if 1 <= uid <= 70:
         # Cohort A: Heavy Daily Users (Active every day in June)
         active_days = list(range(1, 31))
         cohort = "A"
-    elif 76 <= uid <= 90:
+    elif 71 <= uid <= 90:
         # Cohort B: Churned & Returned Users (7-14 continuous days gap)
         cohort = "B"
         gap_duration = random.randint(7, 14)
