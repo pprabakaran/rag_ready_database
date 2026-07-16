@@ -220,3 +220,23 @@ select ra.user_id, ra.report_date, ra.activity_count, ra.rounded_rolling_avg_7_d
 from rolling_avg ra
 where ra.activity_count < 0.3*ra.rounded_rolling_avg_7_day
 order by ra.user_id, ra.report_date
+
+-- --------- Finding Users that have high error sessions ---------
+-- High error sessions are defined as sessions with 50% or more of actions being 'error' actions.
+-- Another assumption is that the start time of the session is used to determine the date of the high error session occurance.
+with tmp as (
+	select users.user_id,
+			s.start_time::date,
+			s.session_id, 
+			count(l.action) filter (where l.action = 'error' ) as error_count,
+			count(l.action) as total_action_num
+	from sessions s join logs l
+	on s.session_id = l.session_id
+	join users on s.user_id = users.user_id 
+	group by s.session_id, users.user_id, s.start_time::date
+	)
+
+select tmp.user_id, tmp.start_time::date
+from tmp
+where tmp.error_count >= 0.5*total_action_num
+order by tmp.start_time::date;
